@@ -1,5 +1,5 @@
 import os
-
+from config import MAX_CHARACTER_LIMIT
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try: 
         working_dir_abs = os.path.abspath(working_directory)
@@ -24,4 +24,25 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
     
         return "\n".join(file_list)
     except Exception as e:
+        return f"Error: {e}"
+    
+
+def get_file_content(working_directory: str, file_path: str) -> str: 
+    try:    
+        working_dir_abs = os.path.abspath(working_directory)
+        target_path = os.path.normpath(os.path.join(working_dir_abs, file_path))
+        valid_target_path = os.path.commonpath([working_dir_abs, target_path]) 
+        print(f"target_path: {target_path}")
+        print(f"isfile: {os.path.isfile(target_path)}")
+        if  valid_target_path  != working_dir_abs:
+            return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
+        if not os.path.isfile(target_path):
+            return f'Error: File not found or is not a regular file: "{file_path}"'
+        
+        with open(target_path, 'r') as f:
+            read_contents = f.read(MAX_CHARACTER_LIMIT)
+            if f.read(1):
+                read_contents += f'[...File "{file_path}" truncated at {MAX_CHARACTER_LIMIT} characters]' 
+        return read_contents
+    except Exception as e: 
         return f"Error: {e}"
