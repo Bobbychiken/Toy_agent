@@ -23,41 +23,50 @@ def main() -> None:
     messages: list[types.Content] = [
     types.Content(role="user", parts=[types.Part(text=args.user_prompt)])
     ]
-    response = client.models.generate_content(model="gemini-2.5-flash",
-                                            contents=messages, config=types.GenerateContentConfig(tools=[available_functions], 
-                                            system_instruction=system_prompt, temperature=0)       
-                                            )
-    
-    function_response_parts = []
+    for _ in range(20):
+        response = client.models.generate_content(model="gemini-2.5-flash",
+                                                contents=messages, config=types.GenerateContentConfig(tools=[available_functions], 
+                                                system_instruction=system_prompt, temperature=0)       
+                                                )
+        if response.candidates is None:
+            raise RuntimeError("no .candidates found")
+        for candidate in response.candidates: 
+            messages.append(candidate.content)
+        
+        function_response_parts = []
 
-    if not response.usage_metadata:
-        raise RuntimeError("No data found")
-    if response.function_calls: 
-        for function_call in response.function_calls: 
-            function_call_result = call_function(function_call, args.verbose)
-            
-            if not function_call_result.parts:
-                raise Exception("no .parts found")
-            function_chunk = function_call_result.parts[0]
-            function_output = function_chunk.function_response
-            if function_output is None: 
-                raise Exception("no function response found")
-            
-            if function_output.response is None:
-                raise Exception("no response found")
-            function_response_parts.append(function_chunk)
+        if not response.usage_metadata:
+            raise RuntimeError("No data found")
+        if response.function_calls: 
+            for function_call in response.function_calls: 
+                function_call_result = call_function(function_call, args.verbose)
+                
+                if not function_call_result.parts:
+                    raise Exception("no .parts found")
+                function_chunk = function_call_result.parts[0]
+                function_output = function_chunk.function_response
+                if function_output is None: 
+                    raise Exception("no function response found")
+                
+                if function_output.response is None:
+                    raise Exception("no response found")
+                function_response_parts.append(function_chunk)
+                if args.verbose:
+                    print(f"-> {function_output.response}")
+            messages.append(types.Content(role="user", parts=function_response_parts))
+        else: 
             if args.verbose:
-                print(f"-> {function_output.response}")
+                print(f"User prompt: {args.user_prompt}")
+                print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+                print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+                print("Response:")
+                print(response.text)
+            else:
+                print("Response:")
+                print(response.text)
+            break
     else: 
-        if args.verbose:
-            print(f"User prompt: {args.user_prompt}")
-            print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-            print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-            print("Response:")
-            print(response.text)
-        else:
-            print("Response:")
-            print(response.text)
+        print("no success within iteration limit")
 
 
 
