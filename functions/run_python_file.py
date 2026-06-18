@@ -50,3 +50,26 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
 
     except Exception as e:
         return f"Error: executing Python file:  {e}"
+
+
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="sources a .py file to run",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,required=["file_path"],
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="file_path to the desired file and run the .py file as intended",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                items=types.Schema(type=types.Type.STRING), 
+                description="a list of arguments with values"
+            ),
+        
+        
+        },
+    ),
+)

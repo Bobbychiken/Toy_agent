@@ -21,4 +21,23 @@ def write_file(working_directory :str, file_path: str, content: str) -> str:
     except Exception as e:
         return f"Error: {e}"
     
-    
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="paths along the given file path and writes to the file, if the file doesn't exist, create it then append",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,required=["file_path", "content"],
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="file_path to the desired location",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="content by which the function appends or overwrites to the given file designated by the file_path"
+            
+            ),
+        
+        
+        },
+    ),
+)   
